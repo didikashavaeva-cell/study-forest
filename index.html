@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Лес Знаний — Таймер учёбы</title>
+
+<meta name="theme-color" content="#0d1f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Лес Знаний">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect fill='%230d1f1a' width='192' height='192' rx='40'/%3E%3Ctext x='96' y='132' font-size='100' text-anchor='middle' fill='%237ff0c0' font-family='sans-serif' font-weight='bold'%3E🌳%3C/text%3E%3C/svg%3E">
+
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { overscroll-behavior: none; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: radial-gradient(circle at 50% 0%, #14352d 0%, #08120f 70%);
+    color: #d8f0e6;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 12px;
+    padding-top: max(24px, env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    transition: background 1.2s ease;
+  }
+  body.night-mode {
+    background: radial-gradient(circle at 50% 0%, #12223b 0%, #060c14 70%);
+  }
+  .app-window {
+    width: 100%;
+    max-width: 540px;
+    background: rgba(10, 24, 20, 0.88);
+    border: 1px solid rgba(80, 220, 170, 0.35);
+    border-radius: 16px;
+    box-shadow: 0 0 36px rgba(60, 200, 150, 0.18), inset 0 0 40px rgba(80, 220, 170, 0.04);
+    padding: 22px 18px;
+    animation: fadeIn .6s ease;
+    transition: background .8s ease, border-color .8s ease, box-shadow .8s ease;
+  }
+  body.night-mode .app-window {
+    background: rgba(10, 18, 34, 0.9);
+    border-color: rgba(120, 160, 255, 0.38);
+    box-shadow: 0 0 40px rgba(90, 130, 255, 0.22), inset 0 0 40px rgba(120, 160, 255, 0.05);
+  }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(12px);} to {opacity:1; transform:none;} }
+
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 5px;
+    text-align: center;
+    color: #8ff5cc;
+    text-shadow: 0 0 14px rgba(80, 220, 170, 0.75);
+    font-weight: 800;
+  }
+  body.night-mode h1 {
+    color: #b8d4ff;
+    text-shadow: 0 0 14px rgba(130, 170, 255, 0.75);
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #5f8f7c;
+    margin-top: 5px;
+    text-transform: uppercase;
+  }
+
+  .msk-badge {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    text-align: center;
+    line-height: 1.4;
+    letter-spacing: 0.2px;
+    transition: all .5s;
+  }
+  .msk-badge.day {
+    background: rgba(20, 46, 38, 0.75);
+    border: 1px solid rgba(80, 220, 170, 0.25);
+    color: #9cd9c0;
+  }
+  .msk-badge.night {
+    background: linear-gradient(135deg, rgba(34, 48, 96, 0.65), rgba(18, 30, 64, 0.8));
+    border: 1px solid rgba(130, 170, 255, 0.45);
+    color: #cfe2ff;
+    box-shadow: 0 0 18px rgba(100, 140, 255, 0.2);
+  }
+
+  .section-title {
+    margin: 18px 0 8px;
+    font-size: 11.5px;
+    letter-spacing: 3px;
+    color: #5f8f7c;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  /* === Карточка растения === */
+  .plant-card {
+    margin-top: 14px;
+    padding: 16px 14px 14px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(18, 44, 36, 0.85), rgba(10, 26, 22, 0.9));
+    border: 1px solid rgba(80, 220, 170, 0.25);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  body.night-mode .plant-card {
+    background: linear-gradient(180deg, rgba(18, 32, 58, 0.85), rgba(10, 18, 34, 0.92));
+    border-color: rgba(130, 170, 255, 0.28);
+  }
+  .plant-card.withered {
+    border-color: rgba(255, 120, 100, 0.5);
+    background: linear-gradient(180deg, rgba(42, 26, 22, 0.85), rgba(20, 12, 10, 0.9));
+  }
+  .plant-stage-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #a8f0d4;
+    text-transform: uppercase;
+  }
+  body.night-mode .plant-stage-label { color: #c8dcff; }
+  .plant-card.withered .plant-stage-label { color: #ff9e8a; }
+
+  .svg-wrap {
+    width: 210px;
+    height: 210px;
+    margin: 6px auto 2px;
+    position: relative;
+  }
+  .svg-wrap svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .sway { transform-origin: 110px 185px; animation: sway 4s ease-in-out infinite; }
+  @keyframes sway {
+    0%,100% { transform: rotate(-1.5deg); }
+    50% { transform: rotate(1.8deg); }
+  }
+  .glow-pulse { animation: glowPulse 2.4s ease-in-out infinite; }
+  @keyframes glowPulse {
+    0%,100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+
+  .timer-big {
+    font-size: 30px;
+    font-weight: 800;
+    color: #8ff5cc;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+    margin-top: 4px;
+    text-shadow: 0 0 14px rgba(80, 220, 170, 0.45);
+  }
+  body.night-mode .timer-big { color: #c2dcff; text-shadow: 0 0 14px rgba(130,170,255,0.4); }
+  .plant-card.withered .timer-big { color: #ff9e8a; text-shadow: none; }
+
+  .timer-sub {
+    font-size: 11.5px;
+    color: #79a896;
+    margin-top: 3px;
+  }
+
+  .goal-bars {
+    margin-top: 12px;
+    text-align: left;
+  }
+  .goal-row {
+    margin-top: 8px;
+  }
+  .goal-row-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: #7fb3a0;
+    margin-bottom: 4px;
+  }
+  .goal-row-top strong { color: #a8f0d4; font-weight: 700; }
+  .goal-bar {
+    height: 7px;
+    background: #0a1a15;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(80, 220, 170, 0.2);
+  }
+  .goal-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+  .goal-fill.flower { background: linear-gradient(90deg, #2a9d6e, #8ff5cc); box-shadow: 0 0 8px rgba(143,245,204,0.6); }
+  .goal-fill.tree { background: linear-gradient(90deg, #3b7dd8, #7fe0ff); box-shadow: 0 0 8px rgba(127,224,255,0.6); }
+
+  /* === Управление таймером === */
+  .controls-card {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 13px;
+    background: rgba(16, 36, 30, 0.75);
+    border: 1px solid rgba(80, 220, 170, 0.2);
+  }
+  body.night-mode .controls-card {
+    background: rgba(14, 24, 44, 0.78);
+    border-color: rgba(130, 170, 255, 0.22);
+  }
+  .status-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #8bb8a6;
+    margin-bottom: 10px;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 6px;
+    background: #5a7c6e;
+  }
+  .status-dot.running {
+    background: #2bd67b;
+    box-shadow: 0 0 10px #2bd67b;
+    animation: blink 1.4s infinite;
+  }
+  .status-dot.paused { background: #ffb84d; box-shadow: 0 0 8px #ffb84d; }
+  .status-dot.withered { background: #ff6b6b; box-shadow: 0 0 8px #ff6b6b; }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+  .break-info {
+    font-size: 11.5px;
+    color: #ffd479;
+    text-align: center;
+    margin-bottom: 10px;
+    min-height: 17px;
+    line-height: 1.4;
+  }
+  .break-info.night-safe { color: #a9c7ff; }
+  .break-info.danger { color: #ff7b7b; font-weight: 700; }
+
+  .main-btn {
+    width: 100%;
+    padding: 15px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(80, 255, 180, 0.65);
+    background: linear-gradient(135deg, rgba(43, 214, 123, 0.28), rgba(79, 195, 247, 0.2));
+    color: #b8ffdf;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(43, 214, 123, 0.2);
+    transition: transform .12s, box-shadow .2s;
+  }
+  .main-btn:active { transform: scale(0.985); }
+  .main-btn.pause {
+    border-color: rgba(255, 184, 77, 0.65);
+    background: linear-gradient(135deg, rgba(255, 184, 77, 0.22), rgba(124, 77, 255, 0.18));
+    color: #ffe2a6;
+    box-shadow: 0 0 20px rgba(255, 184, 77, 0.18);
+  }
+  .main-btn.withered-btn {
+    border-color: rgba(255, 120, 120, 0.65);
+    background: rgba(70, 24, 24, 0.6);
+    color: #ffb8b8;
+  }
+
+  .collect-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .collect-btn {
+    flex: 1;
+    min-width: 140px;
+    padding: 12px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(127, 224, 255, 0.65);
+    background: linear-gradient(135deg, rgba(124, 77, 255, 0.25), rgba(79, 195, 247, 0.22));
+    color: #dff4ff;
+    font-weight: 700;
+    font-size: 12.5px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: transform .12s;
+  }
+  .collect-btn:active { transform: scale(0.97); }
+  .collect-btn.flower-btn {
+    border-color: rgba(255, 170, 210, 0.75);
+    background: linear-gradient(135deg, rgba(255, 120, 190, 0.22), rgba(255, 184, 77, 0.16));
+    color: #ffe0f0;
+  }
+  .collect-btn.tree-btn {
+    border-color: rgba(80, 255, 180, 0.75);
+    background: linear-gradient(135deg, rgba(43, 214, 123, 0.25), rgba(79, 195, 247, 0.2));
+    color: #d8ffee;
+  }
+
+  .hint-small {
+    font-size: 10.5px;
+    color: #6f9e8c;
+    text-align: center;
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  /* === Лес === */
+  .forest-card {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 13px;
+    background: rgba(14, 32, 27, 0.75);
+    border: 1px solid rgba(80, 220, 170, 0.2);
+  }
+  body.night-mode .forest-card {
+    background: rgba(12, 22, 40, 0.78);
+    border-color: rgba(130, 170, 255, 0.22);
+  }
+  .forest-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .f-stat {
+    background: rgba(10, 24, 20, 0.8);
+    border: 1px solid rgba(80, 220, 170, 0.14);
+    border-radius: 9px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .f-stat .f-num {
+    font-size: 18px;
+    font-weight: 800;
+    color: #8ff5cc;
+  }
+  .f-stat .f-lbl {
+    font-size: 9.5px;
+    color: #6f9e8c;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-top: 2px;
+  }
+
+  .meadow {
+    min-height: 110px;
+    border-radius: 11px;
+    padding: 12px 10px 10px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(60, 140, 100, 0.22), transparent 70%),
+      linear-gradient(180deg, rgba(16, 40, 32, 0.6) 0%, rgba(26, 62, 44, 0.75) 100%);
+    border: 1px solid rgba(80, 220, 170, 0.16);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 6px 8px;
+    position: relative;
+  }
+  body.night-mode .meadow {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(80, 110, 180, 0.22), transparent 70%),
+      linear-gradient(180deg, rgba(16, 28, 48, 0.65) 0%, rgba(18, 38, 56, 0.8) 100%);
+    border-color: rgba(130, 170, 255, 0.2);
+  }
+  .meadow-empty {
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    color: #6f9e8c;
+    padding: 20px 8px;
+    line-height: 1.5;
+  }
+  .meadow-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: sproutIn .45s cubic-bezier(.2,.9,.3,1.2);
+    cursor: default;
+  }
+  .meadow-item svg {
+    width: 42px;
+    height: 42px;
+  }
+  .meadow-item.tree svg {
+    width: 54px;
+    height: 54px;
+  }
+  @keyframes sproutIn {
+    0% { opacity: 0; transform: translateY(10px) scale(0.6); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* === Футер / утилиты === */
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .action-btn {
+    background: transparent;
+    border: 1px solid rgba(80, 220, 170, 0.3);
+    color: #6f9e8c;
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    letter-spacing: 0.8px;
+    transition: all .2s;
+  }
+  .action-btn:hover { border-color: rgba(143, 245, 204, 0.7); color: #a8f0d4; }
+  .action-btn.danger:hover { border-color: rgba(255, 100, 100, 0.65); color: #ff9e8a; }
+
+  .footer-note {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 10.5px;
+    color: #3d5c4f;
+    letter-spacing: 0.8px;
+    line-height: 1.5;
+  }
+  body.night-mode .footer-note { color: #3d4e6b; }
+
+  .diag {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: #4a6b5e;
+    min-height: 15px;
+  }
+  .diag.ok { color: #2bd67b; }
+  .diag.warn { color: #ffb84d; }
+  .diag.err { color: #ff6b6b; }
+
+  .toast-flash {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.82);
+    background: linear-gradient(135deg, #1fa85f, #4fc3f7);
+    color: #061612;
+    font-weight: 900;
+    font-size: 15.5px;
+    letter-spacing: 1px;
+    padding: 16px 24px;
+    border-radius: 14px;
+    box-shadow: 0 0 55px rgba(80, 220, 170, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: all .35s cubic-bezier(.2,.8,.2,1);
+    z-index: 300;
+    text-align: center;
+    max-width: 90vw;
+  }
+  .toast-flash.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .toast-flash.wither {
+    background: linear-gradient(135deg, #a83c3c, #6b2a6b);
+    color: #ffe0e0;
+    box-shadow: 0 0 55px rgba(255, 90, 90, 0.6);
+  }
+</style>
+</head>
+<body>
+<div class="app-window">
+  <h1>ЛЕС ЗНАНИЙ</h1>
+  <div class="subtitle">Таймер учёбы · Система роста</div>
+  <div class="msk-badge day" id="mskBadge">☀ Дневной режим МСК</div>
+
+  <div class="section-title">— Текущее растение —</div>
+  <div class="plant-card" id="plantCard">
+    <div class="plant-stage-label" id="stageLabel">🌱 Росток</div>
+    <div class="svg-wrap" id="svgWrap"></div>
+    <div class="timer-big" id="timerBig">00:00:00</div>
+    <div class="timer-sub" id="timerSub">Учись 3 часа, чтобы цветок расцвёл</div>
+
+    <div class="goal-bars">
+      <div class="goal-row">
+        <div class="goal-row-top">
+          <span>До цветка (3 ч)</span>
+          <strong id="flowerPct">0%</strong>
+        </div>
+        <div class="goal-bar"><div class="goal-fill flower" id="flowerFill"></div></div>
+      </div>
+      <div class="goal-row">
+        <div class="goal-row-top">
+          <span>До дерева (5 ч)</span>
+          <strong id="treePct">0%</strong>
+        </div>
+        <div class="goal-bar"><div class="goal-fill tree" id="treeFill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-card">
+    <div class="status-line">
+      <span><span class="status-dot" id="statusDot"></span><span id="statusText">Готов к учёбе</span></span>
+      <span id="lastStudyInfo"></span>
+    </div>
+    <div class="break-info" id="breakInfo"></div>
+    <button class="main-btn" id="mainBtn" type="button">▶ Начать учёбу</button>
+    <div class="collect-row" id="collectRow"></div>
+    <div class="hint-small" id="hintSmall">
+      🥀 Перерыв 3 часа днём вяет цветок.<br>🌙 С 21:00 до 04:00 по Москве ночной покой — цветок не вянет.
+    </div>
+  </div>
+
+  <div class="section-title">— Мой лес —</div>
+  <div class="forest-card">
+    <div class="forest-stats">
+      <div class="f-stat">
+        <div class="f-num" id="statFlowers">0</div>
+        <div class="f-lbl">🌸 Цветов</div>
+      </div>
+      <div class="f-stat">
+        <div class="f-num" id="statTrees">0</div>
+        <div class="f-lbl">🌳 Деревьев</div>
+      </div>
+      <div class="f-stat">
+        <div class="f-num" id="statHours">0</div>
+        <div class="f-lbl">⏳ Часов</div>
+      </div>
+    </div>
+    <div class="meadow" id="meadow"></div>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn" id="exportBtn">💾 Бэкап</button>
+    <button class="action-btn" id="importBtn">📂 Загрузить</button>
+    <button class="action-btn danger" id="resetPlantBtn">Сбросить растение</button>
+    <button class="action-btn danger" id="resetAllBtn">Сбросить всё</button>
+  </div>
+  <input type="file" id="fileInput" accept="application/json,.json" style="display:none">
+  <div class="diag" id="diag">…</div>
+  <div class="footer-note">«Терпение и время превращают семя в лес».</div>
+</div>
+
+<div class="toast-flash" id="toastFlash">Цветок расцвёл!</div>
+
+<script>
+const STORAGE_KEY = 'sl_study_forest_v1';
+const FLOWER_SECONDS = 3 * 3600;
+const TREE_SECONDS = 5 * 3600;
+const WITHER_MS = 3 * 3600 * 1000;
+
+// Москва — постоянный UTC+3 (без перехода на летнее/зимнее время)
+const MSK_OFFSET_MS = 3 * 3600 * 1000;
+const NIGHT_START_H = 21; // 21:00 МСК
+const NIGHT_END_H = 4;    // 04:00 МСК
+const DAY_MS = 24 * 3600 * 1000;
+const HOUR_MS = 3600 * 1000;
+
+function getMskDateParts(ms = Date.now()) {
+  const shifted = new Date(ms + MSK_OFFSET_MS);
+  return {
+    hours: shifted.getUTCHours(),
+    minutes: shifted.getUTCMinutes(),
+    seconds: shifted.getUTCSeconds(),
+    clock: String(shifted.getUTCHours()).padStart(2, '0') + ':' + String(shifted.getUTCMinutes()).padStart(2, '0')
+  };
+}
+
+function isNightMsk(ms = Date.now()) {
+  const { hours } = getMskDateParts(ms);
+  return hours >= NIGHT_START_H || hours < NIGHT_END_H;
+}
+
+// Считает только дневное время перерыва (исключает 21:00–04:00 МСК)
+function calcEffectiveBreakMs(startMs, endMs) {
+  if (endMs <= startMs) return 0;
+  const mskStart = startMs + MSK_OFFSET_MS;
+  const mskEnd = endMs + MSK_OFFSET_MS;
+  const dayStart = NIGHT_END_H * HOUR_MS;   // 04:00
+  const dayEnd = NIGHT_START_H * HOUR_MS;   // 21:00
+
+  let total = 0;
+  const firstDay = Math.floor(mskStart / DAY_MS);
+  const lastDay = Math.floor(mskEnd / DAY_MS);
+
+  for (let d = firstDay; d <= lastDay; d++) {
+    const allowStart = d * DAY_MS + dayStart;
+    const allowEnd = d * DAY_MS + dayEnd;
+    const overlapStart = Math.max(mskStart, allowStart);
+    const overlapEnd = Math.min(mskEnd, allowEnd);
+    if (overlapEnd > overlapStart) total += (overlapEnd - overlapStart);
+  }
+  return total;
+}
+
+function defaultState() {
+  return {
+    plantSeconds: 0,
+    isRunning: false,
+    runStartedAt: null,
+    lastPauseAt: null,
+    withered: false,
+    witheredCount: 0,
+    lastMilestone: 'seed',
+    forest: [],
+    totalStudySeconds: 0,
+    _ts: 0
+  };
+}
+
+function normalizeState(s) {
+  if (!s || typeof s !== 'object') return defaultState();
+  const out = defaultState();
+  out.plantSeconds = typeof s.plantSeconds === 'number' && s.plantSeconds >= 0 ? s.plantSeconds : 0;
+  out.isRunning = !!s.isRunning;
+  out.runStartedAt = typeof s.runStartedAt === 'number' ? s.runStartedAt : null;
+  out.lastPauseAt = typeof s.lastPauseAt === 'number' ? s.lastPauseAt : null;
+  out.withered = !!s.withered;
+  out.witheredCount = typeof s.witheredCount === 'number' ? s.witheredCount : 0;
+  out.lastMilestone = s.lastMilestone || 'seed';
+  out.totalStudySeconds = typeof s.totalStudySeconds === 'number' ? s.totalStudySeconds : 0;
+  out.forest = Array.isArray(s.forest) ? s.forest.filter(x => x && (x.type === 'flower' || x.type === 'tree')).map(x => ({
+    type: x.type,
+    seconds: typeof x.seconds === 'number' ? x.seconds : (x.type === 'flower' ? FLOWER_SECONDS : TREE_SECONDS),
+    date: x.date || '',
+    _ts: typeof x._ts === 'number' ? x._ts : 0
+  })) : [];
+  out._ts = typeof s._ts === 'number' ? s._ts : 0;
+  return out;
+}
+
+function readLS() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function readHash() {
+  try {
+    const m = location.hash.match(/state=([^&]+)/);
+    return m ? JSON.parse(decodeURIComponent(m[1])) : null;
+  } catch (e) { return null; }
+}
+function loadAny() {
+  const ls = readLS(), h = readHash();
+  if (ls && h) return ((ls._ts || 0) >= (h._ts || 0)) ? ls : h;
+  return ls || h || null;
+}
+function save() {
+  state._ts = Date.now();
+  const json = JSON.stringify(state);
+  try {
+    localStorage.setItem(STORAGE_KEY, json);
+    if (location.hash.indexOf('state=') !== -1) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+    updateDiag();
+    return;
+  } catch (e) {}
+  try {
+    history.replaceState(null, '', '#state=' + encodeURIComponent(json));
+  } catch (e) {
+    try { location.hash = 'state=' + encodeURIComponent(json); } catch (e2) {}
+  }
+  updateDiag();
+}
+
+let state = normalizeState(loadAny() || defaultState());
+
+function formatHMS(totalSec) {
+  const s = Math.max(0, Math.floor(totalSec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+}
+function formatShort(totalSec) {
+  const s = Math.max(0, Math.floor(totalSec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h > 0) return h + ' ч ' + m + ' мин';
+  return m + ' мин';
+}
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' +
+    String(d.getMonth() + 1).padStart(2, '0') + '-' +
+    String(d.getDate()).padStart(2, '0');
+}
+
+function recalculateTime() {
+  const now = Date.now();
+  let changed = false;
+
+  if (state.isRunning && state.runStartedAt) {
+    const deltaSec = Math.max(0, (now - state.runStartedAt) / 1000);
+    if (deltaSec > 0.05) {
+      state.plantSeconds += deltaSec;
+      state.totalStudySeconds += deltaSec;
+      state.runStartedAt = now;
+      changed = true;
+    }
+    state.lastPauseAt = null;
+  }
+
+  // Проверка увядания: учитываем только дневное время по Москве
+  if (!state.isRunning && !state.withered && state.lastPauseAt && state.plantSeconds > 0) {
+    const effBreakMs = calcEffectiveBreakMs(state.lastPauseAt, now);
+    if (effBreakMs >= WITHER_MS) {
+      state.withered = true;
+      state.witheredCount += 1;
+      state.lastPauseAt = now;
+      state.lastMilestone = 'withered';
+      changed = true;
+      showToast('🥀 ЦВЕТОК ЗАВЯЛ<br><span style="font-size:12px;">Перерыв 3 часа днём (ночь не считается)</span>', true);
+    }
+  }
+
+  checkMilestones();
+  if (changed) save();
+}
+
+function stageOf(seconds, withered) {
+  if (withered) return 'withered';
+  if (seconds >= TREE_SECONDS) return 'tree';
+  if (seconds >= FLOWER_SECONDS) return 'flower';
+  if (seconds >= 7200) return 'bud';
+  if (seconds >= 3600) return 'sprout';
+  return 'seed';
+}
+
+function checkMilestones() {
+  if (state.withered) return;
+  const st = stageOf(state.plantSeconds, false);
+  if (st !== state.lastMilestone) {
+    if (st === 'flower' && (state.lastMilestone === 'seed' || state.lastMilestone === 'sprout' || state.lastMilestone === 'bud')) {
+      showToast('🌸 ЦВЕТОК РАСЦВЁЛ!<br><span style="font-size:12px;">Можно собрать его или растить до дерева (5 ч)</span>');
+    } else if (st === 'tree') {
+      showToast('🌳 ВЫРОСЛО ДЕРЕВО!<br><span style="font-size:12px;">Собери его в свой лес</span>');
+    }
+    state.lastMilestone = st;
+  }
+}
+
+function showToast(html, isWither) {
+  const flash = document.getElementById('toastFlash');
+  flash.innerHTML = html;
+  flash.classList.toggle('wither', !!isWither);
+  flash.classList.add('show');
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => flash.classList.remove('show'), 2400);
+}
+
+/* ===== SVG-растения ===== */
+function getPlantSVG(stage) {
+  const soil = `
+    <ellipse cx="110" cy="188" rx="68" ry="14" fill="#0d261f" opacity="0.9"/>
+    <ellipse cx="110" cy="185" rx="52" ry="9" fill="#163d30"/>
+  `;
+
+  if (stage === 'withered') {
+    return `<svg viewBox="0 0 220 220">
+      ${soil}
+      <g class="sway">
+        <path d="M110 184 C112 155 122 140 136 128" stroke="#6b4a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M122 150 C104 148 96 158 90 166" stroke="#6b4a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="138" cy="126" rx="15" ry="10" fill="#7a5444" transform="rotate(32 138 126)"/>
+        <ellipse cx="118" cy="136" rx="13" ry="9" fill="#6e4b3d" transform="rotate(-28 118 136)"/>
+        <path d="M96 160 C84 162 80 152 74 150" stroke="#5a3e31" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="70" cy="150" r="4" fill="#7a5444"/>
+      </g>
+    </svg>`;
+  }
+
+  if (stage === 'seed') {
+    return `<svg viewBox="0 0 220 220">
+      <defs>
+        <radialGradient id="gSeed" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#8ff5cc" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#2bd67b" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      ${soil}
+      <circle cx="110" cy="165" r="42" fill="url(#gSeed)" class="glow-pulse"/>
+      <g class="sway">
+        <path d="M110 184 C110 168 110 158 110 148" stroke="#43c98b" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M110 156 C98 150 90 152 86 160 C96 164 106 162 110 156 Z" fill="#5ee0a5"/>
+        <path d="M110 152 C122 144 132 146 136 154 C126 160 114 158 110 152 Z" fill="#8ff5cc"/>
+      </g>
+    </svg>`;
+  }
+
+  if (stage === 'sprout') {
+    return `<svg viewBox="0 0 220 220">
+      <defs>
+        <radialGradient id="gSprout" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#8ff5cc" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#2bd67b" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      ${soil}
+      <circle cx="110" cy="145" r="52" fill="url(#gSprout)" class="glow-pulse"/>
+      <g class="sway">
+        <path d="M110 184 C108 160 112 136 110 112" stroke="#4fd99a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M110 150 C92 142 82 144 76 154 C90 160 104 158 110 150 Z" fill="#4fd99a"/>
+        <path d="M110 134 C128 124 140 126 146 136 C132 144 118 142 110 134 Z" fill="#7ff0c0"/>
+        <path d="M110 116 C96 108 88 110 84 118 C95 124 105 122 110 116 Z" fill="#a8f0d4"/>
+        <path d="M110 108 C122 102 130 104 134 111 C124 117 114 115 110 108 Z" fill="#8ff5cc"/>
+      </g>
+    </svg>`;
+  }
+
+  if (stage === 'bud') {
+    return `<svg viewBox="0 0 220 220">
+      <defs>
+        <radialGradient id="gBud" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff9ed2" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#7c4dff" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      ${soil}
+      <circle cx="110" cy="130" r="58" fill="url(#gBud)" class="glow-pulse"/>
+      <g class="sway">
+        <path d="M110 184 C108 156 112 122 110 94" stroke="#4fd99a" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+        <path d="M110 148 C88 140 78 142 72 152 C88 160 102 158 110 148 Z" fill="#4fd99a"/>
+        <path d="M110 130 C132 120 144 122 150 132 C134 140 120 138 110 130 Z" fill="#7ff0c0"/>
+        <path d="M110 112 C92 104 84 106 80 114 C92 120 102 118 110 112 Z" fill="#a8f0d4"/>
+        <path d="M110 92 C96 76 98 58 110 48 C122 58 124 76 110 92 Z" fill="#ff8ec8"/>
+        <path d="M110 92 C102 78 104 62 110 54 C116 62 118 78 110 92 Z" fill="#ffd0ea" opacity="0.7"/>
+        <path d="M104 92 C96 84 94 74 98 68 C102 76 104 84 104 92 Z" fill="#7ff0c0"/>
+        <path d="M116 92 C124 84 126 74 122 68 C118 76 116 84 116 92 Z" fill="#7ff0c0"/>
+      </g>
+    </svg>`;
+  }
+
+  if (stage === 'flower') {
+    return `<svg viewBox="0 0 220 220">
+      <defs>
+        <radialGradient id="gFlower" cx="50%" cy="45%" r="50%">
+          <stop offset="0%" stop-color="#ffe0f2" stop-opacity="0.65"/>
+          <stop offset="45%" stop-color="#ff8ec8" stop-opacity="0.3"/>
+          <stop offset="100%" stop-color="#7c4dff" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      ${soil}
+      <circle cx="110" cy="110" r="76" fill="url(#gFlower)" class="glow-pulse"/>
+      <g class="sway">
+        <path d="M110 184 C108 152 112 118 110 86" stroke="#4fd99a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M110 146 C86 136 74 138 68 148 C86 158 102 156 110 146 Z" fill="#4fd99a"/>
+        <path d="M110 124 C134 114 148 116 154 126 C136 136 120 134 110 124 Z" fill="#7ff0c0"/>
+        <path d="M110 104 C90 96 82 98 78 106 C90 112 102 110 110 104 Z" fill="#a8f0d4"/>
+        <g transform="translate(110 74)">
+          <ellipse cx="0" cy="-22" rx="12" ry="22" fill="#ff8ec8"/>
+          <ellipse cx="0" cy="-22" rx="12" ry="22" fill="#ffb3de" transform="rotate(45)"/>
+          <ellipse cx="0" cy="-22" rx="12" ry="22" fill="#ff8ec8" transform="rotate(90)"/>
+          <ellipse cx="0" cy="-22" rx="12" ry="22" fill="#ffb3de" transform="rotate(135)"/>
+          <ellipse cx="0" cy="-22" rx="12" ry="22" fill="#ff8ec8" transform="rotate(180)"/>
+          <ellipse cx="0" cy="-22" rx="12" ry="22" fill="#ffb3de" transform="rotate(225)"/>
+          <ellipse cx="0" cy="-22" rx="12" ry="22" fill="#ff8ec8" transform="rotate(270)"/>
+          <ellipse cx="0" cy="-22" rx="12" ry="22" fill="#ffb3de" transform="rotate(315)"/>
+          <circle cx="0" cy="0" r="11" fill="#ffe680"/>
+          <circle cx="0" cy="0" r="6" fill="#fff5c2"/>
+        </g>
+      </g>
+    </svg>`;
+  }
+
+  return `<svg viewBox="0 0 220 220">
+    <defs>
+      <radialGradient id="gTree" cx="50%" cy="45%" r="50%">
+        <stop offset="0%" stop-color="#8ff5cc" stop-opacity="0.5"/>
+        <stop offset="55%" stop-color="#2bd67b" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#0d3b2e" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    ${soil}
+    <circle cx="110" cy="105" r="86" fill="url(#gTree)" class="glow-pulse"/>
+    <g class="sway">
+      <path d="M110 185 L110 120" stroke="#7a5a40" stroke-width="12" stroke-linecap="round"/>
+      <path d="M110 145 L88 122" stroke="#7a5a40" stroke-width="7" stroke-linecap="round"/>
+      <path d="M110 138 L132 116" stroke="#7a5a40" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="110" cy="84" r="42" fill="#1fa85f"/>
+      <circle cx="76" cy="104" r="30" fill="#25bd6e"/>
+      <circle cx="144" cy="102" r="32" fill="#1fa85f"/>
+      <circle cx="92" cy="68" r="28" fill="#39d68a"/>
+      <circle cx="130" cy="70" r="26" fill="#2bd67b"/>
+      <circle cx="110" cy="90" r="20" fill="#5ee0a5" opacity="0.6"/>
+      <circle cx="90" cy="86" r="4" fill="#ffd479" class="glow-pulse"/>
+      <circle cx="128" cy="80" r="3.5" fill="#ffd479" class="glow-pulse"/>
+      <circle cx="110" cy="62" r="4" fill="#a8f0d4" class="glow-pulse"/>
+    </g>
+  </svg>`;
+}
+
+function getMiniSVG(type) {
+  if (type === 'flower') {
+    return `<svg viewBox="0 0 60 60">
+      <path d="M30 56 C30 42 30 34 30 26" stroke="#4fd99a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M30 42 C20 38 14 40 12 45 C20 49 27 47 30 42 Z" fill="#4fd99a"/>
+      <g transform="translate(30 22)">
+        <circle cx="0" cy="-9" r="5.5" fill="#ff8ec8"/>
+        <circle cx="9" cy="0" r="5.5" fill="#ffb3de"/>
+        <circle cx="0" cy="9" r="5.5" fill="#ff8ec8"/>
+        <circle cx="-9" cy="0" r="5.5" fill="#ffb3de"/>
+        <circle cx="0" cy="0" r="4" fill="#ffe680"/>
+      </g>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 64 64">
+    <path d="M32 58 L32 34" stroke="#7a5a40" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="32" cy="26" r="14" fill="#1fa85f"/>
+    <circle cx="20" cy="33" r="10" fill="#25bd6e"/>
+    <circle cx="44" cy="32" r="10" fill="#1fa85f"/>
+    <circle cx="32" cy="18" r="9" fill="#39d68a"/>
+  </svg>`;
+}
+
+/* ===== Действия ===== */
+function toggleTimer() {
+  recalculateTime();
+  if (state.withered) {
+    plantNewSeed();
+    return;
+  }
+  if (state.isRunning) {
+    state.isRunning = false;
+    state.runStartedAt = null;
+    state.lastPauseAt = Date.now();
+    save();
+    render();
+  } else {
+    state.isRunning = true;
+    state.runStartedAt = Date.now();
+    state.lastPauseAt = null;
+    state.lastMilestone = stageOf(state.plantSeconds, false);
+    save();
+    render();
+  }
+  vibrate(15);
+}
+
+function plantNewSeed() {
+  state.plantSeconds = 0;
+  state.isRunning = false;
+  state.runStartedAt = null;
+  state.lastPauseAt = null;
+  state.withered = false;
+  state.lastMilestone = 'seed';
+  save();
+  render();
+  showToast('🌱 Посажено новое семя');
+}
+
+function collectPlant(type) {
+  recalculateTime();
+  if (state.withered) return;
+  if (type === 'flower' && state.plantSeconds < FLOWER_SECONDS) return;
+  if (type === 'tree' && state.plantSeconds < TREE_SECONDS) return;
+
+  state.forest.push({
+    type: type,
+    seconds: Math.floor(state.plantSeconds),
+    date: todayStr(),
+    _ts: Date.now()
+  });
+
+  state.plantSeconds = 0;
+  state.isRunning = false;
+  state.runStartedAt = null;
+  state.lastPauseAt = null;
+  state.withered = false;
+  state.lastMilestone = 'seed';
+
+  save();
+  render();
+  vibrate(30);
+  showToast(type === 'tree' ? '🌳 ДЕРЕВО ДОБАВЛЕНО В ЛЕС!' : '🌸 ЦВЕТОК ДОБАВЛЕН В ЛЕС!');
+}
+
+function vibrate(ms) {
+  try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+}
+
+function updateDiag() {
+  const d = document.getElementById('diag');
+  if (location.protocol === 'https:' || location.protocol === 'http:') {
+    d.textContent = '✓ Сохранение работает';
+    d.className = 'diag ok';
+  } else if (location.protocol === 'file:') {
+    d.textContent = '💾 Локальный режим — сохранение через адрес';
+    d.className = 'diag warn';
+  } else {
+    d.textContent = '';
+    d.className = 'diag';
+  }
+}
+
+/* ===== Рендер ===== */
+function render() {
+  const now = Date.now();
+  const sec = state.plantSeconds;
+  const withered = state.withered;
+  const stage = stageOf(sec, withered);
+  const night = isNightMsk(now);
+  const mskParts = getMskDateParts(now);
+
+  // Ночная тема и плашка МСК
+  document.body.classList.toggle('night-mode', night);
+  const badge = document.getElementById('mskBadge');
+  if (night) {
+    badge.className = 'msk-badge night';
+    badge.innerHTML = '🌙 Ночной покой (21:00–04:00 МСК) · Сейчас ' + mskParts.clock + ' МСК — цветок не вянет';
+  } else {
+    badge.className = 'msk-badge day';
+    badge.innerHTML = '☀ Дневной режим (04:00–21:00 МСК) · Сейчас ' + mskParts.clock + ' МСК — 3 ч перерыва = увядание';
+  }
+
+  const plantCard = document.getElementById('plantCard');
+  plantCard.classList.toggle('withered', withered);
+
+  const stageNames = {
+    seed: '🌱 Росток',
+    sprout: '🌿 Молодое растение',
+    bud: '🌷 Бутон',
+    flower: '🌸 Цветок расцвёл!',
+    tree: '🌳 Дерево выросло!',
+    withered: '🥀 Цветок завял'
+  };
+  document.getElementById('stageLabel').textContent = stageNames[stage] || stageNames.seed;
+
+  const svgWrap = document.getElementById('svgWrap');
+  if (svgWrap.dataset.stage !== stage) {
+    svgWrap.dataset.stage = stage;
+    svgWrap.innerHTML = getPlantSVG(stage);
+  }
+
+  document.getElementById('timerBig').textContent = formatHMS(sec);
+
+  const timerSub = document.getElementById('timerSub');
+  if (withered) {
+    timerSub.textContent = 'Посади новое семя, чтобы начать заново';
+  } else if (stage === 'tree') {
+    timerSub.textContent = 'Дерево готово! Собери его в лес';
+  } else if (stage === 'flower') {
+    timerSub.textContent = 'Цветок готов! Собери или учись до 5 ч для дерева';
+  } else if (stage === 'bud') {
+    timerSub.textContent = 'Ещё ' + formatShort(FLOWER_SECONDS - sec) + ' до цветка';
+  } else if (stage === 'sprout') {
+    timerSub.textContent = 'Ещё ' + formatShort(FLOWER_SECONDS - sec) + ' до цветка';
+  } else {
+    timerSub.textContent = 'Учись 3 часа, чтобы цветок расцвёл';
+  }
+
+  const flowerPct = Math.min(100, Math.floor(sec / FLOWER_SECONDS * 100));
+  const treePct = Math.min(100, Math.floor(sec / TREE_SECONDS * 100));
+  document.getElementById('flowerPct').textContent = flowerPct + '%';
+  document.getElementById('treePct').textContent = treePct + '%';
+  document.getElementById('flowerFill').style.width = flowerPct + '%';
+  document.getElementById('treeFill').style.width = treePct + '%';
+
+  const dot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  const lastStudyInfo = document.getElementById('lastStudyInfo');
+  const breakInfo = document.getElementById('breakInfo');
+  const mainBtn = document.getElementById('mainBtn');
+
+  dot.className = 'status-dot';
+  breakInfo.className = 'break-info';
+  breakInfo.textContent = '';
+
+  if (withered) {
+    dot.classList.add('withered');
+    statusText.textContent = 'Растение завяло';
+    lastStudyInfo.textContent = '';
+    mainBtn.className = 'main-btn withered-btn';
+    mainBtn.textContent = '🪴 Посадить новое семя';
+  } else if (state.isRunning) {
+    dot.classList.add('running');
+    statusText.textContent = 'Учёба идёт';
+    lastStudyInfo.textContent = 'Идёт таймер';
+    mainBtn.className = 'main-btn pause';
+    mainBtn.textContent = '⏸ Сделать перерыв (пауза)';
+  } else if (state.plantSeconds > 0 && state.lastPauseAt) {
+    dot.classList.add('paused');
+    statusText.textContent = night ? 'Ночной перерыв' : 'Перерыв';
+    const effBreakMs = calcEffectiveBreakMs(state.lastPauseAt, now);
+    const remain = Math.max(0, WITHER_MS - effBreakMs);
+
+    if (night) {
+      breakInfo.classList.add('night-safe');
+      breakInfo.textContent = '🌙 Ночь не считается · До увядания днём: ' + formatShort(remain / 1000);
+    } else {
+      if (remain <= 30 * 60 * 1000) breakInfo.classList.add('danger');
+      breakInfo.textContent = '⏳ До увядания: ' + formatShort(remain / 1000);
+    }
+
+    lastStudyInfo.textContent = '';
+    mainBtn.className = 'main-btn';
+    mainBtn.textContent = '▶ Продолжить учёбу';
+  } else {
+    statusText.textContent = 'Готов к учёбе';
+    lastStudyInfo.textContent = '';
+    mainBtn.className = 'main-btn';
+    mainBtn.textContent = '▶ Начать учёбу';
+  }
+
+  const collectRow = document.getElementById('collectRow');
+  collectRow.innerHTML = '';
+  if (!withered) {
+    if (sec >= FLOWER_SECONDS && sec < TREE_SECONDS) {
+      const btnF = document.createElement('button');
+      btnF.type = 'button';
+      btnF.className = 'collect-btn flower-btn';
+      btnF.textContent = '🌸 Собрать цветок в лес';
+      btnF.addEventListener('click', () => collectPlant('flower'));
+      collectRow.appendChild(btnF);
+
+      const note = document.createElement('div');
+      note.style.cssText = 'width:100%;font-size:10.5px;color:#7fb3a0;text-align:center;margin-top:2px;';
+      note.textContent = 'Или продолжай учёбу до 5 часов, чтобы вырастить дерево 🌳';
+      collectRow.appendChild(note);
+    } else if (sec >= TREE_SECONDS) {
+      const btnT = document.createElement('button');
+      btnT.type = 'button';
+      btnT.className = 'collect-btn tree-btn';
+      btnT.textContent = '🌳 Собрать дерево в лес';
+      btnT.addEventListener('click', () => collectPlant('tree'));
+      collectRow.appendChild(btnT);
+    }
+  }
+
+  const flowersCount = state.forest.filter(x => x.type === 'flower').length;
+  const treesCount = state.forest.filter(x => x.type === 'tree').length;
+  document.getElementById('statFlowers').textContent = flowersCount;
+  document.getElementById('statTrees').textContent = treesCount;
+  const totalHours = Math.floor(state.totalStudySeconds / 3600);
+  document.getElementById('statHours').textContent = totalHours;
+
+  const meadow = document.getElementById('meadow');
+  meadow.innerHTML = '';
+  if (state.forest.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'meadow-empty';
+    empty.textContent = 'Пока лес пуст 🌱 Вырасти первый цветок за 3 часа учёбы!';
+    meadow.appendChild(empty);
+  } else {
+    const show = state.forest.slice(-40);
+    show.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'meadow-item ' + item.type;
+      el.title = (item.type === 'tree' ? 'Дерево' : 'Цветок') + ' · ' + formatShort(item.seconds) + ' · ' + (item.date || '');
+      el.innerHTML = getMiniSVG(item.type);
+      meadow.appendChild(el);
+    });
+  }
+}
+
+/* ===== События ===== */
+document.getElementById('mainBtn').addEventListener('click', toggleTimer);
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  try {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'study-forest-' + todayStr() + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('💾 Бэкап сохранён');
+  } catch (e) {
+    showToast('Ошибка бэкапа: ' + e.message, true);
+  }
+});
+document.getElementById('importBtn').addEventListener('click', () => document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      state = normalizeState(JSON.parse(reader.result));
+      recalculateTime();
+      save();
+      render();
+      showToast('📂 Прогресс загружен');
+    } catch (err) {
+      showToast('Ошибка файла: ' + err.message, true);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.getElementById('resetPlantBtn').addEventListener('click', () => {
+  if (confirm('Сбросить текущее растение (лес сохранится)?')) {
+    plantNewSeed();
+  }
+});
+
+document.getElementById('resetAllBtn').addEventListener('click', () => {
+  if (confirm('Сбросить ВСЁ: текущее растение и весь лес?')) {
+    state = defaultState();
+    save();
+    render();
+    showToast('Всё сброшено', true);
+  }
+});
+
+window.addEventListener('hashchange', () => {
+  const h = readHash();
+  if (h) {
+    const inc = normalizeState(h);
+    if ((inc._ts || 0) > (state._ts || 0)) {
+      state = inc;
+      recalculateTime();
+      render();
+    }
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    recalculateTime();
+    render();
+  }
+});
+window.addEventListener('focus', () => {
+  recalculateTime();
+  render();
+});
+window.addEventListener('pageshow', () => {
+  recalculateTime();
+  render();
+});
+
+/* ===== PWA ===== */
+(function injectManifest() {
+  const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect fill='%230d1f1a' width='192' height='192' rx='40'/%3E%3Ctext x='96' y='132' font-size='100' text-anchor='middle' fill='%237ff0c0' font-family='sans-serif' font-weight='bold'%3E🌳%3C/text%3E%3C/svg%3E";
+  const manifest = {
+    name: "Лес Знаний — Таймер учёбы",
+    short_name: "Лес Знаний",
+    description: "Таймер учёбы: расти цветок за 3 часа и дерево за 5 часов, собирай свой лес",
+    start_url: ".",
+    scope: ".",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#08120f",
+    theme_color: "#0d1f1a",
+    icons: [
+      { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+      { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+    ]
+  };
+  const url = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = url;
+  document.head.appendChild(link);
+})();
+
+/* ===== Старт ===== */
+recalculateTime();
+render();
+updateDiag();
+
+setInterval(() => {
+  if (state.isRunning) {
+    recalculateTime();
+    render();
+  } else if (!state.withered && state.plantSeconds > 0 && state.lastPauseAt) {
+    recalculateTime();
+    render();
+  } else {
+    // даже когда ничего не идёт, обновляем часы МСК и статус ночи раз в секунду
+    render();
+  }
+}, 1000);
+</script>
+</body>
+</html>
